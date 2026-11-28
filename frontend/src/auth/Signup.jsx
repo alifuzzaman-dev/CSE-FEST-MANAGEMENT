@@ -15,6 +15,7 @@ function Signup() {
   })
 
   const [message, setMessage] = useState('')
+  const [loading, setLoading] = useState(false)
 
   function handleChange(e) {
     setFormData({
@@ -23,8 +24,9 @@ function Signup() {
     })
   }
 
-  function handleSubmit(e) {
+  async function handleSubmit(e) {
     e.preventDefault()
+    setMessage('')
 
     if (formData.password !== formData.confirmPassword) {
       setMessage('Passwords do not match!')
@@ -36,7 +38,50 @@ function Signup() {
       return
     }
 
-    setMessage('Form validated! Account creation will be connected to the backend next.')
+    setLoading(true)
+
+    try {
+      const response = await fetch(
+        'http://localhost:5000/api/auth/signup',
+        {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            name: formData.name,
+            student_id: formData.studentId,
+            email: formData.email,
+            department: formData.department,
+            phone: formData.phone,
+            password: formData.password
+          })
+        }
+      )
+
+      const data = await response.json()
+
+      if (!response.ok) {
+        throw new Error(data.message || 'Account creation failed.')
+      }
+
+      setMessage('Account created successfully! You can now log in.')
+
+      setFormData({
+        name: '',
+        studentId: '',
+        email: '',
+        department: '',
+        phone: '',
+        password: '',
+        confirmPassword: ''
+      })
+
+    } catch (error) {
+      setMessage(error.message || 'Unable to connect to the server.')
+    } finally {
+      setLoading(false)
+    }
   }
 
   return (
@@ -136,8 +181,12 @@ function Signup() {
             <p className="auth-message">{message}</p>
           )}
 
-          <button type="submit" className="auth-button">
-            Create Account
+          <button
+            type="submit"
+            className="auth-button"
+            disabled={loading}
+          >
+            {loading ? 'Creating Account...' : 'Create Account'}
           </button>
 
         </form>

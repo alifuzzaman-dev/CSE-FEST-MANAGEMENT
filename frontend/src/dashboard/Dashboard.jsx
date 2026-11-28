@@ -1,35 +1,115 @@
 
+import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import './Dashboard.css'
 
 function Dashboard() {
   const navigate = useNavigate()
 
-  const student = {
-    name: 'Student Name',
-    studentId: 'Your Student ID',
-    email: 'student@example.com',
-    department: 'Computer Science and Engineering'
-  }
+  const [student, setStudent] = useState(null)
+  const [registrations, setRegistrations] = useState([])
+  const [loading, setLoading] = useState(true)
+  const [message, setMessage] = useState('')
 
-  const registrations = [
-    {
-      id: 1,
-      name: 'Programming Contest',
-      icon: '💻',
-      status: 'Pending'
-    },
-    {
-      id: 2,
-      name: 'Hackathon',
-      icon: '🚀',
-      status: 'Pending'
+  useEffect(() => {
+    async function loadDashboard() {
+      const token = sessionStorage.getItem('token')
+
+      if (!token) {
+        navigate('/login')
+        return
+      }
+
+      try {
+        const headers = {
+          Authorization: `Bearer ${token}`
+        }
+
+        // Get logged-in student information
+        const studentResponse = await fetch(
+          'http://localhost:5000/api/auth/me',
+          { headers }
+        )
+
+        const studentData = await studentResponse.json()
+
+        if (!studentResponse.ok) {
+          throw new Error(studentData.message || 'Could not load student profile.')
+        }
+
+        // Get student's event registrations
+        const registrationResponse = await fetch(
+          'http://localhost:5000/api/registrations/my',
+          { headers }
+        )
+
+        const registrationData = await registrationResponse.json()
+
+        if (!registrationResponse.ok) {
+          throw new Error(
+            registrationData.message || 'Could not load registrations.'
+          )
+        }
+
+        setStudent(studentData.student)
+        setRegistrations(registrationData)
+
+      } catch (error) {
+        setMessage(error.message)
+
+        if (
+          error.message.toLowerCase().includes('token') ||
+          error.message.toLowerCase().includes('authentication')
+        ) {
+          sessionStorage.removeItem('token')
+          sessionStorage.removeItem('student')
+          navigate('/login')
+        }
+      } finally {
+        setLoading(false)
+      }
     }
-  ]
+
+    loadDashboard()
+  }, [navigate])
 
   function handleLogout() {
+    sessionStorage.removeItem('token')
+    sessionStorage.removeItem('student')
     navigate('/login')
   }
+
+  if (loading) {
+    return (
+      <div className="dashboard-page">
+        <main className="dashboard-main">
+          <h2>Loading your dashboard...</h2>
+        </main>
+      </div>
+    )
+  }
+
+  if (message || !student) {
+    return (
+      <div className="dashboard-page">
+        <main className="dashboard-main">
+          <h2>Unable to load dashboard</h2>
+          <p>{message || 'Student information not found.'}</p>
+          <button onClick={handleLogout} className="logout-btn">
+            Login Again
+          </button>
+        </main>
+      </div>
+    )
+  }
+
+  const pendingCount = registrations.filter(
+    item => item.status === 'Pending'
+  ).length
+
+  const approvedCount = registrations.filter(
+    item => item.status === 'Approved'
+  ).length
 
   return (
     <div className="dashboard-page">
@@ -62,7 +142,7 @@ function Dashboard() {
           </div>
 
           <div className="student-avatar">
-            {student.name.charAt(0)}
+            {student.name.charAt(0).toUpperCase()}
           </div>
         </header>
 
@@ -77,17 +157,13 @@ function Dashboard() {
           <div className="dashboard-stat-card">
             <span>⏳</span>
             <p>Pending</p>
-            <h2>
-              {registrations.filter(
-                (item) => item.status === 'Pending'
-              ).length}
-            </h2>
+            <h2>{pendingCount}</h2>
           </div>
 
           <div className="dashboard-stat-card">
             <span>🏆</span>
-            <p>Completed</p>
-            <h2>0</h2>
+            <p>Approved</p>
+            <h2>{approvedCount}</h2>
           </div>
 
         </section>
@@ -96,6 +172,7 @@ function Dashboard() {
           <h2>My Profile</h2>
 
           <div className="profile-details">
+
             <div>
               <span>Full Name</span>
               <strong>{student.name}</strong>
@@ -103,7 +180,7 @@ function Dashboard() {
 
             <div>
               <span>Student ID</span>
-              <strong>{student.studentId}</strong>
+              <strong>{student.student_id}</strong>
             </div>
 
             <div>
@@ -113,8 +190,14 @@ function Dashboard() {
 
             <div>
               <span>Department</span>
-              <strong>{student.department}</strong>
+              <strong>{student.department || 'Not provided'}</strong>
             </div>
+
+            <div>
+              <span>Phone Number</span>
+              <strong>{student.phone || 'Not provided'}</strong>
+            </div>
+
           </div>
         </section>
 
@@ -125,24 +208,29 @@ function Dashboard() {
             <Link to="/#events">Explore More Events →</Link>
           </div>
 
-          {registrations.map((event) => (
-            <div className="registration-card" key={event.id}>
+          {registrations.length === 0 ? (
+            <p>You haven't registered for any events yet.</p>
+          ) : (
+            registrations.map((event) => (
+              <div className="registration-card" key={event.id}>
 
-              <div className="registration-icon">
-                {event.icon}
+                <div className="registration-icon">
+                  {event.icon || '🎯'}
+                </div>
+
+                <div className="registration-info">
+                  <h3>{event.event_name}</h3>
+                  <p>Registration #{event.id}</p>
+                  <p>Participation: {event.participation_type}</p>
+                </div>
+
+                <span className="registration-status">
+                  {event.status}
+                </span>
+
               </div>
-
-              <div className="registration-info">
-                <h3>{event.name}</h3>
-                <p>Registration #{event.id}</p>
-              </div>
-
-              <span className="registration-status">
-                {event.status}
-              </span>
-
-            </div>
-          ))}
+            ))
+          )}
 
         </section>
 

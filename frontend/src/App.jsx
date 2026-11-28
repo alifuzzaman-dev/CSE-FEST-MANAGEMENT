@@ -1,10 +1,14 @@
 
 import Dashboard from './dashboard/Dashboard'
 import Login from './auth/Login'
+import AdminDashboard from './dashboard/AdminDashboard'
 import Signup from './auth/Signup'
-import { BrowserRouter, Routes, Route } from 'react-router-dom'
+import AdminLogin from './auth/AdminLogin'
+
+import { BrowserRouter, Routes, Route, Link } from 'react-router-dom'
+
 import './App.css'
-import { Link } from 'react-router-dom'
+
 import Events from './components/Events'
 import EventDetails from './pages/EventDetails'
 
@@ -23,8 +27,8 @@ function Home() {
         </div>
 
         <Link to="/login" className="login-btn">
-  Student Login
-</Link>
+          Student Login
+        </Link>
       </nav>
 
       <section className="hero" id="home">
@@ -84,16 +88,17 @@ function App() {
   return (
     <BrowserRouter>
       <Routes>
+
+        {/* STUDENT AND HOME ROUTES */}
         <Route path="/" element={<Home />} />
-
         <Route path="/events/:id" element={<EventDetails />} />
-
         <Route path="/signup" element={<Signup />} />
-
         <Route path="/login" element={<Login />} />
-
         <Route path="/dashboard" element={<Dashboard />} />
+        <Route path="/admin/dashboard" element={<AdminDashboard />} />
 
+        {/* ADMIN ROUTES */}
+        <Route path="/admin/login" element={<AdminLogin />} />
 
       </Routes>
     </BrowserRouter>

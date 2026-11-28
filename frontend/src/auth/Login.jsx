@@ -1,19 +1,54 @@
 
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import './Auth.css'
 
 function Login() {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [message, setMessage] = useState('')
+  const [loading, setLoading] = useState(false)
 
-  function handleSubmit(e) {
+  const navigate = useNavigate()
+
+  async function handleSubmit(e) {
     e.preventDefault()
 
-    setMessage(
-      'Login form validated! Backend authentication will be connected next.'
-    )
+    setMessage('')
+    setLoading(true)
+
+    try {
+      const response = await fetch('http://localhost:5000/api/auth/login', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          email,
+          password,
+        }),
+      })
+
+      const data = await response.json()
+
+      if (!response.ok) {
+        throw new Error(data.message || 'Login failed.')
+      }
+
+      // Save login information
+      sessionStorage.setItem('token', data.token)
+      sessionStorage.setItem('student', JSON.stringify(data.student))
+
+      setMessage('Login successful! Redirecting...')
+
+      // Go to dashboard
+      navigate('/dashboard')
+
+    } catch (error) {
+      setMessage(error.message || 'Unable to connect to server.')
+    } finally {
+      setLoading(false)
+    }
   }
 
   return (
@@ -57,8 +92,12 @@ function Login() {
             <p className="auth-message">{message}</p>
           )}
 
-          <button type="submit" className="auth-button">
-            Login
+          <button
+            type="submit"
+            className="auth-button"
+            disabled={loading}
+          >
+            {loading ? 'Logging in...' : 'Login'}
           </button>
 
         </form>
