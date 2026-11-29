@@ -1,4 +1,9 @@
+const databaseUrl = process.env.DATABASE_URL;
 
+console.log(
+  "Database host:",
+  databaseUrl ? new URL(databaseUrl).hostname : "MISSING"
+);
 const { Pool } = require("pg");
 require("dotenv").config();
 console.log("DATABASE_URL loaded:", Boolean(process.env.DATABASE_URL));
