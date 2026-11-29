@@ -57,12 +57,14 @@ app.get("/api/health", async (req, res) => {
       database: "Connected",
     });
   } catch (error) {
-  console.error("Database health check failed:", error);
+  console.error("DATABASE ERROR:", error);
 
   res.status(500).json({
     server: "Running",
     database: "Disconnected",
-    error: error.message,
+    errorName: error.name,
+    errorCode: error.code,
+    errorDetail: String(error),
   });
 }
 });
