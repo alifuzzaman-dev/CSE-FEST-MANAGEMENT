@@ -11,17 +11,28 @@ function Events() {
   useEffect(() => {
     const fetchEvents = async () => {
       try {
-        const response = await fetch('http://localhost:5000/api/events')
-        
+        // Get API URL from Vercel environment variable
+        const API_URL = import.meta.env.VITE_API_URL
+
+        // Diagnostic: check API URL in browser console
+        console.log('VITE API URL:', API_URL)
+
+        if (!API_URL) {
+          throw new Error('VITE_API_URL is not configured')
+        }
+
+        const response = await fetch(`${API_URL}/api/events`)
+
         if (!response.ok) {
-          throw new Error('Failed to load events')
+          throw new Error(`Failed to load events: ${response.status}`)
         }
 
         const data = await response.json()
         setEvents(data)
+
       } catch (err) {
-        setError('Could not load events. Please try again later.')
         console.error('Events error:', err)
+        setError('Could not load events. Please try again later.')
       } finally {
         setLoading(false)
       }
