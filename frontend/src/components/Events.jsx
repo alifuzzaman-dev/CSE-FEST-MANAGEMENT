@@ -21,8 +21,9 @@ function Events() {
           throw new Error('VITE_API_URL is not configured')
         }
 
-        const response = await fetch(`${API_URL}/api/events`)
-
+const response = await fetch(
+  'https://cse-fest-management.onrender.com/api/events'
+)
         if (!response.ok) {
           throw new Error(`Failed to load events: ${response.status}`)
         }
