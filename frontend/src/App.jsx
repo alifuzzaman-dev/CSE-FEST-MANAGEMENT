@@ -59,7 +59,6 @@ function Home() {
         </button>
 
         <div className="stats">
-
           <div>
             <h2>20+</h2>
             <p>Events</p>
@@ -74,11 +73,19 @@ function Home() {
             <h2>10+</h2>
             <p>Competitions</p>
           </div>
-
         </div>
+
       </section>
 
       <Events />
+
+      <footer className="site-footer">
+        <p>© 2026 CSE FEST. All rights reserved.</p>
+
+        <Link to="/admin/login" className="footer-admin-link">
+          Organizer / Admin
+        </Link>
+      </footer>
 
     </div>
   )
@@ -95,10 +102,10 @@ function App() {
         <Route path="/signup" element={<Signup />} />
         <Route path="/login" element={<Login />} />
         <Route path="/dashboard" element={<Dashboard />} />
-        <Route path="/admin/dashboard" element={<AdminDashboard />} />
 
         {/* ADMIN ROUTES */}
         <Route path="/admin/login" element={<AdminLogin />} />
+        <Route path="/admin/dashboard" element={<AdminDashboard />} />
 
       </Routes>
     </BrowserRouter>
