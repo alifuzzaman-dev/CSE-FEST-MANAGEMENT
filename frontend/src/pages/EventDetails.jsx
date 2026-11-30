@@ -6,6 +6,8 @@ import './EventDetails.css'
 function EventDetails() {
   const { id } = useParams()
 
+  const API_URL = import.meta.env.VITE_API_URL
+
   const [event, setEvent] = useState(null)
   const [participation, setParticipation] = useState('Individual')
   const [loading, setLoading] = useState(true)
@@ -13,12 +15,14 @@ function EventDetails() {
   const [error, setError] = useState('')
   const [message, setMessage] = useState('')
 
-  // Fetch event details from backend
+  const token = sessionStorage.getItem('token')
+
+  // FETCH EVENT DETAILS
   useEffect(() => {
     const fetchEvent = async () => {
       try {
         const response = await fetch(
-          `http://localhost:5000/api/events/${id}`
+          `${API_URL}/api/events/${id}`
         )
 
         if (!response.ok) {
@@ -35,6 +39,7 @@ function EventDetails() {
         } else {
           setParticipation('Individual')
         }
+
       } catch (err) {
         setError('Could not load event details.')
         console.error('Event details error:', err)
@@ -44,15 +49,15 @@ function EventDetails() {
     }
 
     fetchEvent()
-  }, [id])
+  }, [id, API_URL])
 
-  // Register student for event
+  // REGISTER STUDENT FOR EVENT
   const handleRegister = async () => {
     setMessage('')
 
-    const token = sessionStorage.getItem('token')
+    const currentToken = sessionStorage.getItem('token')
 
-    if (!token) {
+    if (!currentToken) {
       setMessage('Please log in before registering.')
       return
     }
@@ -61,12 +66,12 @@ function EventDetails() {
       setRegistering(true)
 
       const response = await fetch(
-        'http://localhost:5000/api/registrations',
+        `${API_URL}/api/registrations`,
         {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
-            Authorization: `Bearer ${token}`
+            Authorization: `Bearer ${currentToken}`
           },
           body: JSON.stringify({
             event_id: event.id,
@@ -86,7 +91,10 @@ function EventDetails() {
         )
       }
 
-      setMessage('Registration successful! Your registration is pending approval.')
+      setMessage(
+        'Registration successful! Your registration is pending approval.'
+      )
+
     } catch (err) {
       setMessage(err.message)
     } finally {
@@ -94,6 +102,7 @@ function EventDetails() {
     }
   }
 
+  // LOADING STATE
   if (loading) {
     return (
       <div className="details-page">
@@ -102,11 +111,17 @@ function EventDetails() {
     )
   }
 
+  // ERROR STATE
   if (error || !event) {
     return (
       <div className="details-page">
         <h2>{error || 'Event not found'}</h2>
-        <Link to="/">Back to Home</Link>
+
+        {token ? (
+          <Link to="/dashboard">Back to Dashboard</Link>
+        ) : (
+          <Link to="/">Back to Home</Link>
+        )}
       </div>
     )
   }
@@ -123,32 +138,52 @@ function EventDetails() {
   return (
     <div className="details-page">
 
+      {/* NAVBAR */}
       <nav className="details-navbar">
+
         <Link to="/" className="details-logo">
           CSE FEST <span>2026</span>
         </Link>
 
-        <Link to="/#events" className="back-link">
-          ← Back to Events
-        </Link>
+        <div className="details-nav-links">
+
+          {token && (
+            <Link to="/dashboard" className="back-link">
+              ← Back to Dashboard
+            </Link>
+          )}
+
+          <Link to="/#events" className="back-link">
+            Explore Events
+          </Link>
+
+        </div>
+
       </nav>
 
+      {/* MAIN CONTENT */}
       <main className="details-container">
 
+        {/* EVENT BANNER */}
         <div className="details-banner">
+
           <div className="details-icon">
             {event.icon}
           </div>
 
-          <p className="details-tag">CSE FEST 2026</p>
+          <p className="details-tag">
+            CSE FEST 2026
+          </p>
 
           <h1>{event.name}</h1>
 
           <p>{event.description}</p>
+
         </div>
 
         <div className="details-grid">
 
+          {/* EVENT DETAILS */}
           <section className="details-content">
 
             <h2>About This Event</h2>
@@ -162,6 +197,7 @@ function EventDetails() {
               ))}
             </ul>
 
+            {/* PARTICIPATION OPTIONS */}
             <h2>Participation</h2>
 
             <div className="participation-options">
@@ -200,6 +236,7 @@ function EventDetails() {
               Selected participation: {participation}
             </p>
 
+            {/* REGISTER BUTTON */}
             <button
               className="details-home-btn"
               onClick={handleRegister}
@@ -208,9 +245,11 @@ function EventDetails() {
               {registering ? 'Registering...' : 'Register Now'}
             </button>
 
+            {/* REGISTRATION MESSAGE */}
             {message && (
               <p className="next-step-note">
                 {message}
+
                 {message.includes('log in') && (
                   <>
                     {' '}
@@ -222,6 +261,7 @@ function EventDetails() {
 
           </section>
 
+          {/* EVENT INFORMATION SIDEBAR */}
           <aside className="details-sidebar">
 
             <h2>Event Information</h2>
@@ -246,8 +286,11 @@ function EventDetails() {
               <strong>{event.prize}</strong>
             </div>
 
-            <Link to="/" className="details-home-btn">
-              Explore Other Events
+            <Link
+              to={token ? "/dashboard" : "/#events"}
+              className="details-home-btn"
+            >
+              {token ? 'Back to My Dashboard' : 'Explore Other Events'}
             </Link>
 
           </aside>

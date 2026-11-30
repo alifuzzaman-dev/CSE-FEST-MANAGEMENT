@@ -42,18 +42,18 @@ function Signup() {
 
     try {
       const response = await fetch(
-        'http://localhost:5000/api/auth/signup',
+        `${import.meta.env.VITE_API_URL}/api/auth/signup`,
         {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json'
           },
           body: JSON.stringify({
-            name: formData.name,
-            student_id: formData.studentId,
-            email: formData.email,
+            name: formData.name.trim(),
+            student_id: formData.studentId.trim(),
+            email: formData.email.trim(),
             department: formData.department,
-            phone: formData.phone,
+            phone: formData.phone.trim(),
             password: formData.password
           })
         }
@@ -86,7 +86,6 @@ function Signup() {
 
   return (
     <div className="auth-page">
-
       <div className="auth-card">
 
         <Link to="/" className="auth-logo">
@@ -196,7 +195,6 @@ function Signup() {
         </p>
 
       </div>
-
     </div>
   )
 }

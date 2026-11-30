@@ -6,6 +6,8 @@ import './Dashboard.css'
 function Dashboard() {
   const navigate = useNavigate()
 
+  const API_URL = import.meta.env.VITE_API_URL
+
   const [student, setStudent] = useState(null)
   const [registrations, setRegistrations] = useState([])
   const [loading, setLoading] = useState(true)
@@ -25,21 +27,21 @@ function Dashboard() {
           Authorization: `Bearer ${token}`
         }
 
-        // Get logged-in student information
         const studentResponse = await fetch(
-          'http://localhost:5000/api/auth/me',
+          `${API_URL}/api/auth/me`,
           { headers }
         )
 
         const studentData = await studentResponse.json()
 
         if (!studentResponse.ok) {
-          throw new Error(studentData.message || 'Could not load student profile.')
+          throw new Error(
+            studentData.message || 'Could not load student profile.'
+          )
         }
 
-        // Get student's event registrations
         const registrationResponse = await fetch(
-          'http://localhost:5000/api/registrations/my',
+          `${API_URL}/api/registrations/my`,
           { headers }
         )
 
@@ -73,12 +75,14 @@ function Dashboard() {
     loadDashboard()
   }, [navigate])
 
+  // STUDENT LOGOUT
   function handleLogout() {
     sessionStorage.removeItem('token')
     sessionStorage.removeItem('student')
     navigate('/login')
   }
 
+  // LOADING STATE
   if (loading) {
     return (
       <div className="dashboard-page">
@@ -89,12 +93,14 @@ function Dashboard() {
     )
   }
 
+  // ERROR STATE
   if (message || !student) {
     return (
       <div className="dashboard-page">
         <main className="dashboard-main">
           <h2>Unable to load dashboard</h2>
           <p>{message || 'Student information not found.'}</p>
+
           <button onClick={handleLogout} className="logout-btn">
             Login Again
           </button>
@@ -103,6 +109,7 @@ function Dashboard() {
     )
   }
 
+  // REGISTRATION STATISTICS
   const pendingCount = registrations.filter(
     item => item.status === 'Pending'
   ).length
@@ -114,6 +121,7 @@ function Dashboard() {
   return (
     <div className="dashboard-page">
 
+      {/* SIDEBAR */}
       <aside className="dashboard-sidebar">
 
         <Link to="/" className="dashboard-logo">
@@ -124,7 +132,10 @@ function Dashboard() {
           <a href="#overview">📊 Overview</a>
           <a href="#profile">👤 My Profile</a>
           <a href="#registrations">📝 My Registrations</a>
-          <Link to="/#events">🎯 Explore Events</Link>
+
+          <Link to="/#events">
+            🎯 Explore Events
+          </Link>
         </nav>
 
         <button className="logout-btn" onClick={handleLogout}>
@@ -133,8 +144,10 @@ function Dashboard() {
 
       </aside>
 
+      {/* MAIN CONTENT */}
       <main className="dashboard-main">
 
+        {/* HEADER */}
         <header className="dashboard-header">
           <div>
             <p>STUDENT PORTAL / DASHBOARD</p>
@@ -146,6 +159,7 @@ function Dashboard() {
           </div>
         </header>
 
+        {/* DASHBOARD STATISTICS */}
         <section className="dashboard-stats" id="overview">
 
           <div className="dashboard-stat-card">
@@ -168,6 +182,7 @@ function Dashboard() {
 
         </section>
 
+        {/* STUDENT PROFILE */}
         <section className="profile-section" id="profile">
           <h2>My Profile</h2>
 
@@ -201,11 +216,15 @@ function Dashboard() {
           </div>
         </section>
 
+        {/* STUDENT REGISTRATIONS */}
         <section className="registrations-section" id="registrations">
 
           <div className="section-title">
             <h2>My Registrations</h2>
-            <Link to="/#events">Explore More Events →</Link>
+
+            <Link to="/#events">
+              Explore More Events →
+            </Link>
           </div>
 
           {registrations.length === 0 ? (
