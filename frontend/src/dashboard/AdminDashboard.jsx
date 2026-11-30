@@ -328,6 +328,53 @@ function AdminDashboard() {
     }
   }
 
+  // ARCHIVE OR RESTORE EVENT
+  const toggleArchiveEvent = async (id, isArchived) => {
+    const action = isArchived ? 'restore' : 'archive'
+
+    const confirmed = window.confirm(
+      isArchived
+        ? 'Are you sure you want to restore this event?'
+        : 'Are you sure you want to archive this event?'
+    )
+
+    if (!confirmed) return
+
+    try {
+      setError('')
+      setSuccess('')
+
+      const response = await fetch(
+        `${API_URL}/api/admin/events/${id}/${action}`,
+        {
+          method: 'PATCH',
+          headers: {
+            Authorization: `Bearer ${token}`
+          }
+        }
+      )
+
+      const data = await response.json()
+
+      if (!response.ok) {
+        throw new Error(
+          data.message || `Could not ${action} event.`
+        )
+      }
+
+      setSuccess(
+        isArchived
+          ? 'Event restored successfully.'
+          : 'Event archived successfully.'
+      )
+
+      await loadDashboard()
+
+    } catch (err) {
+      setError(err.message || `Could not ${action} event.`)
+    }
+  }
+
   if (loading) {
     return (
       <div className="admin-loading">
@@ -515,7 +562,7 @@ function AdminDashboard() {
                 <h2>Manage Events</h2>
 
                 <p className="admin-section-description">
-                  Create, update, and remove CSE FEST events.
+                  Create, update, archive, restore, and remove CSE FEST events.
                 </p>
               </div>
 
@@ -714,7 +761,7 @@ function AdminDashboard() {
 
             {/* EVENT COUNT */}
             <p className="admin-results-count">
-              {events.length} event{events.length !== 1 ? 's' : ''} available
+              {events.length} event{events.length !== 1 ? 's' : ''} in management
             </p>
 
             {/* EMPTY EVENTS */}
@@ -743,12 +790,32 @@ function AdminDashboard() {
                     key={event.id}
                     style={{
                       background: '#fff',
-                      border: '1px solid #e2e8f0',
+                      border: event.is_archived
+                        ? '1px solid #f2b8b5'
+                        : '1px solid #e2e8f0',
                       borderRadius: '12px',
                       padding: '20px',
-                      minWidth: 0
+                      minWidth: 0,
+                      opacity: event.is_archived ? 0.85 : 1
                     }}
                   >
+
+                    {event.is_archived && (
+                      <span
+                        style={{
+                          display: 'inline-block',
+                          padding: '5px 10px',
+                          marginBottom: '12px',
+                          background: '#fff1f0',
+                          color: '#b42318',
+                          borderRadius: '6px',
+                          fontSize: '12px',
+                          fontWeight: '700'
+                        }}
+                      >
+                        ARCHIVED
+                      </span>
+                    )}
 
                     <div
                       style={{
@@ -797,7 +864,8 @@ function AdminDashboard() {
                       style={{
                         display: 'flex',
                         gap: '10px',
-                        marginTop: '18px'
+                        marginTop: '18px',
+                        flexWrap: 'wrap'
                       }}
                     >
                       <button
@@ -806,6 +874,24 @@ function AdminDashboard() {
                         style={primaryButtonStyle}
                       >
                         Edit
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() =>
+                          toggleArchiveEvent(
+                            event.id,
+                            event.is_archived
+                          )
+                        }
+                        style={{
+                          ...primaryButtonStyle,
+                          background: event.is_archived
+                            ? '#176b36'
+                            : '#b7791f'
+                        }}
+                      >
+                        {event.is_archived ? 'Restore' : 'Archive'}
                       </button>
 
                       <button

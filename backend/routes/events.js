@@ -8,8 +8,7 @@ const router = express.Router();
 router.get("/", async (req, res) => {
   try {
     const result = await pool.query(
-      "SELECT * FROM events ORDER BY id ASC"
-    );
+"SELECT * FROM events WHERE is_archived = FALSE ORDER BY id ASC"    );
 
     const events = result.rows.map((event) => ({
       ...event,

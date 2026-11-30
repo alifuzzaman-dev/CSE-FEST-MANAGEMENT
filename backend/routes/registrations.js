@@ -20,14 +20,15 @@ router.post("/", authMiddleware, async (req, res) => {
       });
     }
 
+    // Archived events cannot be registered for
     const eventResult = await pool.query(
-      "SELECT * FROM events WHERE id = $1",
+      "SELECT * FROM events WHERE id = $1 AND is_archived = FALSE",
       [event_id]
     );
 
     if (eventResult.rows.length === 0) {
       return res.status(404).json({
-        message: "Event not found.",
+        message: "Event not found or is no longer available.",
       });
     }
 

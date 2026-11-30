@@ -85,7 +85,7 @@ router.get("/stats", adminAuth, async (req, res) => {
   try {
     const [students, events, registrations, pending] = await Promise.all([
       pool.query("SELECT COUNT(*) FROM students"),
-      pool.query("SELECT COUNT(*) FROM events"),
+      pool.query("SELECT COUNT(*) FROM events WHERE is_archived = FALSE"),
       pool.query("SELECT COUNT(*) FROM registrations"),
       pool.query(
         "SELECT COUNT(*) FROM registrations WHERE status = 'Pending'"
@@ -306,7 +306,87 @@ router.put("/events/:id", adminAuth, async (req, res) => {
   }
 });
 
+// ==========================================
+// ARCHIVE EVENT
+// ==========================================
+router.patch("/events/:id/archive", adminAuth, async (req, res) => {
+  try {
+    const eventId = Number(req.params.id);
+
+    if (!Number.isInteger(eventId) || eventId <= 0) {
+      return res.status(400).json({
+        message: "Invalid event ID."
+      });
+    }
+
+    const result = await pool.query(
+      `UPDATE events
+       SET is_archived = TRUE
+       WHERE id = $1
+       RETURNING *`,
+      [eventId]
+    );
+
+    if (result.rows.length === 0) {
+      return res.status(404).json({
+        message: "Event not found."
+      });
+    }
+
+    res.json({
+      message: "Event archived successfully!",
+      event: result.rows[0]
+    });
+  } catch (error) {
+    console.error("Archive event error:", error.message);
+    res.status(500).json({
+      message: "Could not archive event."
+    });
+  }
+});
+
+// ==========================================
+// RESTORE ARCHIVED EVENT
+// ==========================================
+router.patch("/events/:id/restore", adminAuth, async (req, res) => {
+  try {
+    const eventId = Number(req.params.id);
+
+    if (!Number.isInteger(eventId) || eventId <= 0) {
+      return res.status(400).json({
+        message: "Invalid event ID."
+      });
+    }
+
+    const result = await pool.query(
+      `UPDATE events
+       SET is_archived = FALSE
+       WHERE id = $1
+       RETURNING *`,
+      [eventId]
+    );
+
+    if (result.rows.length === 0) {
+      return res.status(404).json({
+        message: "Event not found."
+      });
+    }
+
+    res.json({
+      message: "Event restored successfully!",
+      event: result.rows[0]
+    });
+  } catch (error) {
+    console.error("Restore event error:", error.message);
+    res.status(500).json({
+      message: "Could not restore event."
+    });
+  }
+});
+
+// ==========================================
 // DELETE EVENT
+// ==========================================
 router.delete("/events/:id", adminAuth, async (req, res) => {
   try {
     const eventId = Number(req.params.id);

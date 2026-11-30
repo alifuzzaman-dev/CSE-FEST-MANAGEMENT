@@ -18,14 +18,17 @@ const app = express();
 const allowedOrigins = [
   "http://localhost:5173",
   "http://localhost:5174",
+  "https://cse-fest-management.vercel.app",
   process.env.FRONTEND_URL,
 ].filter(Boolean);
 
-app.use(cors({
-  origin: allowedOrigins,
-  methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
-  allowedHeaders: ["Content-Type", "Authorization"],
-}));
+app.use(
+  cors({
+    origin: allowedOrigins,
+    methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+    allowedHeaders: ["Content-Type", "Authorization"],
+  })
+);
 
 // =====================================
 // MIDDLEWARE
@@ -57,16 +60,16 @@ app.get("/api/health", async (req, res) => {
       database: "Connected",
     });
   } catch (error) {
-  console.error("DATABASE ERROR:", error);
+    console.error("DATABASE ERROR:", error);
 
-  res.status(500).json({
-    server: "Running",
-    database: "Disconnected",
-    errorName: error.name,
-    errorCode: error.code,
-    errorDetail: String(error),
-  });
-}
+    res.status(500).json({
+      server: "Running",
+      database: "Disconnected",
+      errorName: error.name,
+      errorCode: error.code,
+      errorDetail: String(error),
+    });
+  }
 });
 
 // =====================================
